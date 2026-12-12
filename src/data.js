@@ -4,13 +4,14 @@ export const profile = {
   photo: 'img/alex.jpg',
   cv: 'Alexander_Takele_Mengesha_CV.pdf',
   location: 'Addis Ababa, Ethiopia',
-  availability: 'Open to remote, hybrid and on-site roles, and to research collaboration',
+  availability: 'Available for remote, hybrid and on-site roles, and research collaboration',
+  openTo: ['Data Scientist', 'Machine Learning Engineer', 'AI Engineer', 'LLM & Prompt Engineer', 'AI Automation Engineer', 'Research collaboration'],
   headline: {
-    industry: 'Data Scientist & ML Engineer',
+    industry: 'Data Scientist · ML & AI Engineer',
     academia: 'Data Scientist & AI Researcher',
   },
   tagline: {
-    industry: 'I build machine learning systems that run in production and that people rely on: credit scores for farmers, fraud monitoring with an AI analyst, and explainable models for health.',
+    industry: 'I build machine learning and LLM systems that run in production and that people rely on: credit scores for farmers, automated fraud monitoring with an AI analyst, and explainable models for health.',
     academia: 'I research explainable machine learning for health and agriculture in Ethiopia, and I have taught data science and AI at university level since 2018.',
   },
   about: [
@@ -390,12 +391,22 @@ export const certifications = [
 ];
 
 export const skills = [
-  { group: 'Machine learning', items: ['scikit-learn', 'LightGBM', 'XGBoost', 'CatBoost', 'PyTorch', 'TensorFlow / Keras', 'Hugging Face'] },
-  { group: 'LLMs & GenAI', items: ['Google Gemini', 'OpenAI APIs', 'RAG', 'LangChain', 'Embeddings', 'FAISS / Chroma', 'Structured outputs', 'MCP'] },
-  { group: 'MLOps & monitoring', items: ['MLflow', 'GitLab CI/CD', 'GitHub Actions', 'FastAPI', 'Docker', 'PSI / CSI drift', 'Champion-challenger'] },
-  { group: 'Data engineering', items: ['Python', 'SQL', 'PostgreSQL', 'Amazon Redshift', 'AWS S3 / EC2', 'MySQL', 'pandas'] },
-  { group: 'Explainability & evaluation', items: ['SHAP', 'LIME', 'Grad-CAM', 'AUC / Gini / KS', 'Calibration', 'Fairness checks'] },
-  { group: 'Apps & analytics', items: ['Streamlit', 'Power BI', 'Excel', 'React', 'Node.js', 'Plotly'] },
+  { group: 'AI engineering & LLM services', items: ['Google Gemini API', 'OpenAI APIs', 'Prompt engineering', 'RAG', 'Embeddings', 'FAISS / Chroma', 'Structured outputs (JSON schema)', 'Grounded answers with figure checks', 'LLM output evaluation', 'MCP'] },
+  { group: 'AI automation & orchestration', items: ['GitHub Actions (scheduled jobs)', 'GitLab CI/CD', 'Cron & Task Scheduler', 'Telegram bots', 'Microsoft Teams webhooks', 'PostgreSQL triggers', 'Airflow (10 Academy)', 'dbt (10 Academy)'] },
+  { group: 'Machine learning & data science', items: ['scikit-learn', 'LightGBM', 'XGBoost', 'CatBoost', 'PyTorch', 'TensorFlow / Keras', 'Hugging Face', 'Statistics & hypothesis testing'] },
+  { group: 'MLOps & monitoring', items: ['MLflow', 'FastAPI', 'Docker', 'Model registry & rollback', 'PSI / CSI drift', 'Champion-challenger', 'Quality gates'] },
+  { group: 'Data engineering', items: ['Python', 'SQL', 'PostgreSQL', 'Amazon Redshift', 'AWS S3 / EC2', 'Neon', 'MySQL', 'pandas'] },
+  { group: 'Explainability & evaluation', items: ['SHAP', 'LIME', 'Grad-CAM', 'AUC / Gini / KS', 'PR-AUC', 'Calibration', 'Fairness checks'] },
+  { group: 'Apps & analytics', items: ['Streamlit', 'Plotly', 'Power BI', 'Excel', 'React', 'Node.js'] },
+];
+
+export const automations = [
+  { title: 'Hourly fraud scoring with alerts', where: 'Fraud Monitoring Platform', how: 'GitHub Actions runs scoring every hour against a hosted PostgreSQL database and sends a Telegram or Teams alert for fraud spikes, high-value fraud or a failed job.' },
+  { title: 'Daily model-health report', where: 'Fraud Monitoring Platform', how: 'Every morning 20+ checks run on yesterday’s data and a short report with status, top cases and next steps (with owners) is sent to Telegram.' },
+  { title: 'LLM analyst with verified figures', where: 'Fraud platform and credit monitoring', how: 'Gemini summarises each page, answers questions and explains alerts from the page’s data only; every number in an answer is checked against the data before it is shown.' },
+  { title: 'Credit model monitoring and Teams alerts', where: 'Kifiya', how: 'A background monitor checks new scoring data and every check on a schedule, sends an urgent card when a check fails, a notice when data stops, and a daily summary.' },
+  { title: 'Document-to-form automation', where: 'Legal-aid AI platform', how: 'Gemini extracts fields from scans and photos into schema-checked JSON, pre-fills application forms and flags suspicious documents for human review.' },
+  { title: 'Automatic model versioning and CI/CD', where: 'Kifiya and personal projects', how: 'Models are registered through GitLab CI/CD into MLflow; a PostgreSQL trigger records every saved fraud model as a version with rollback; this website rebuilds, checks and publishes itself on every push.' },
 ];
 
 export const languages = ['Amharic (native)', 'English (fluent)', 'Afaan Oromo (beginner)', 'Tigrigna (beginner)'];

@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowUpRight, Award, BookOpen, Briefcase, Check, ChevronLeft, ChevronRight, Download, FlaskConical,
-  Github, Globe, GraduationCap, Link2, Linkedin, Lock, Mail, MapPin, Menu, MessageCircle, Moon, PenLine,
+  ArrowUp, Bot, Copy, Github, Globe, GraduationCap, Link2, Linkedin, Lock, Mail, MapPin, Menu, MessageCircle, Moon, PenLine,
   Phone, Presentation, Send, Sparkles, Sun, X,
 } from 'lucide-react';
 import {
   profile, experience, categories, projects, publications, research, teaching, awards,
-  education, certifications, skills, languages,
+  education, certifications, skills, languages, automations,
 } from './data';
 
 const ORDER = {
-  industry: ['experience', 'projects', 'skills', 'research', 'teaching', 'education', 'contact'],
-  academia: ['research', 'teaching', 'experience', 'projects', 'education', 'skills', 'contact'],
+  industry: ['experience', 'projects', 'automation', 'skills', 'research', 'teaching', 'education', 'contact'],
+  academia: ['research', 'teaching', 'experience', 'projects', 'automation', 'education', 'skills', 'contact'],
 };
 
 const SOCIALS = [
@@ -21,7 +21,7 @@ const SOCIALS = [
   { key: 'medium', label: 'Medium', icon: PenLine },
 ];
 
-const NAV = { experience: 'Experience', projects: 'Projects', research: 'Research', teaching: 'Teaching', contact: 'Contact' };
+const NAV = { experience: 'Experience', projects: 'Projects', automation: 'AI & Automation', research: 'Research', teaching: 'Teaching', contact: 'Contact' };
 
 const store = {
   get: (key) => { try { return localStorage.getItem(key); } catch { return null; } },
@@ -141,6 +141,10 @@ function Hero({ view }) {
         <h1>{profile.name}</h1>
         <p className="hero-role">{profile.headline[view]}</p>
         <p className="hero-tagline">{profile.tagline[view]}</p>
+        <div className="open-to" aria-label="Roles I am open to">
+          <span className="open-label"><span className="dot" /> Open to work</span>
+          {profile.openTo.map((r) => <span key={r} className="role-chip">{r}</span>)}
+        </div>
         <div className="hero-actions">
           <a className="btn btn-primary" href={profile.cv} target="_blank" rel="noreferrer"><Download size={16} /> Download CV</a>
           <a className="btn btn-ghost" href={view === 'industry' ? '#projects' : '#research'}>
@@ -164,6 +168,18 @@ function Hero({ view }) {
             <span>{s.label}</span>
           </div>
         ))}
+      </div>
+      <div className="guide reveal">
+        <div>
+          <span className="guide-label">Hiring?</span>
+          <a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#automation">AI & Automation</a><a href="#skills">Skills</a>
+          <a href={profile.cv} target="_blank" rel="noreferrer">CV</a>
+        </div>
+        <div>
+          <span className="guide-label guide-label-2">Academic?</span>
+          <a href="#research">Publications</a><a href="#teaching">Teaching</a><a href="#education">Education</a>
+          <a href={profile.links.scholar} target="_blank" rel="noreferrer">Scholar</a>
+        </div>
       </div>
       <div className="about reveal">
         {profile.about.map((p) => <p key={p.slice(0, 20)}>{p}</p>)}
@@ -491,6 +507,23 @@ function Education() {
   );
 }
 
+function Automation() {
+  return (
+    <Section id="automation" icon={Bot} title="AI Engineering & Automation" intro="LLM services, scheduled pipelines and alerts I have built and run, taken from the projects above.">
+      <div className="grid grid-3">
+        {automations.map((a, i) => (
+          <div key={a.title} className="card auto-card reveal">
+            <span className="auto-num">{String(i + 1).padStart(2, '0')}</span>
+            <h3 className="card-title">{a.title}</h3>
+            <p className="kicker">{a.where}</p>
+            <p className="small">{a.how}</p>
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
 function Skills() {
   return (
     <Section id="skills" icon={Sparkles} title="Skills" intro="Tools I have used in delivered work, grouped by what they are for.">
@@ -503,6 +536,35 @@ function Skills() {
         ))}
       </div>
     </Section>
+  );
+}
+
+function EmailCopy({ email }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(email); } catch { window.prompt('Copy my email', email); }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+  return (
+    <div className="email-row">
+      <Mail size={16} /><a href={`mailto:${email}`}>{email}</a>
+      <button className="icon-btn" onClick={copy} aria-label="Copy email address">{copied ? <Check size={16} /> : <Copy size={16} />}</button>
+    </div>
+  );
+}
+
+function BackToTop() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShow(window.scrollY > 900);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return (
+    <button className={`to-top ${show ? 'on' : ''}`} onClick={() => window.scrollTo({ top: 0 })} aria-label="Back to top">
+      <ArrowUp size={18} />
+    </button>
   );
 }
 
@@ -524,6 +586,7 @@ function Contact() {
         <div>
           <h3>Let’s work together</h3>
           <p className="muted">{profile.availability}. I usually reply within a day.</p>
+          <EmailCopy email={links.email} />
           <div className="hero-actions">
             <a className="btn btn-primary" href={`mailto:${links.email}`}><Mail size={16} /> Email me</a>
             <a className="btn btn-ghost" href={profile.cv} target="_blank" rel="noreferrer"><Download size={16} /> Download CV</a>
@@ -541,7 +604,7 @@ function Contact() {
   );
 }
 
-const SECTIONS = { experience: Experience, projects: Projects, research: Research, teaching: Teaching, education: Education, skills: Skills, contact: Contact };
+const SECTIONS = { experience: Experience, projects: Projects, automation: Automation, research: Research, teaching: Teaching, education: Education, skills: Skills, contact: Contact };
 
 export default function App() {
   const [view, setViewState] = useState(initialView);
@@ -561,6 +624,7 @@ export default function App() {
         <Hero view={view} />
         {order.map((id) => { const Block = SECTIONS[id]; return <Block key={id} />; })}
       </main>
+      <BackToTop />
       <footer className="footer">
         <p>© {new Date().getFullYear()} {profile.name} · Built with React</p>
       </footer>
