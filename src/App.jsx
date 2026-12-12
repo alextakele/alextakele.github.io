@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
-  ArrowUpRight, Award, BookOpen, Briefcase, ChevronLeft, ChevronRight, Download, FlaskConical,
-  Github, GraduationCap, Linkedin, Lock, Mail, MapPin, Menu, MessageCircle, Moon, PenLine, Phone,
-  Presentation, Send, Sparkles, Sun, X,
+  ArrowUpRight, Award, BookOpen, Briefcase, Check, ChevronLeft, ChevronRight, Download, FlaskConical,
+  Github, Globe, GraduationCap, Link2, Linkedin, Lock, Mail, MapPin, Menu, MessageCircle, Moon, PenLine,
+  Phone, Presentation, Send, Sparkles, Sun, X,
 } from 'lucide-react';
 import {
   profile, experience, categories, projects, publications, research, teaching, awards,
@@ -13,6 +13,13 @@ const ORDER = {
   industry: ['experience', 'projects', 'skills', 'research', 'teaching', 'education', 'contact'],
   academia: ['research', 'teaching', 'experience', 'projects', 'education', 'skills', 'contact'],
 };
+
+const SOCIALS = [
+  { key: 'linkedin', label: 'LinkedIn', icon: Linkedin },
+  { key: 'github', label: 'GitHub', icon: Github },
+  { key: 'scholar', label: 'Google Scholar', icon: GraduationCap },
+  { key: 'medium', label: 'Medium', icon: PenLine },
+];
 
 const NAV = { experience: 'Experience', projects: 'Projects', research: 'Research', teaching: 'Teaching', contact: 'Contact' };
 
@@ -141,11 +148,9 @@ function Hero({ view }) {
           </a>
         </div>
         <div className="socials">
-          <a href={links.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin size={18} /></a>
-          <a href={links.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={18} /></a>
-          <a href={links.scholar} target="_blank" rel="noreferrer" aria-label="Google Scholar"><GraduationCap size={18} /></a>
-          <a href={links.medium} target="_blank" rel="noreferrer" aria-label="Medium"><PenLine size={18} /></a>
-          <a href={`mailto:${links.email}`} aria-label="Email"><Mail size={18} /></a>
+          {SOCIALS.map(({ key, label, icon: Icon }) => (
+            <a key={key} href={links[key]} target="_blank" rel="noreferrer"><Icon size={16} /> {label}</a>
+          ))}
         </div>
       </div>
       <div className="hero-photo reveal">
@@ -225,13 +230,41 @@ function Pipeline({ steps }) {
   );
 }
 
-function ProjectLinks({ project }) {
+function linkIcon(label) {
+  if (/github|code/i.test(label)) return Github;
+  if (/article|medium|paper/i.test(label)) return PenLine;
+  return Globe;
+}
+
+function ShareButton({ id }) {
+  const [copied, setCopied] = useState(false);
+  const share = async (e) => {
+    e.stopPropagation();
+    const url = `${window.location.origin}${window.location.pathname}#project-${id}`;
+    try { await navigator.clipboard.writeText(url); } catch { window.prompt('Copy this link', url); }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+  return (
+    <button className="btn btn-ghost btn-sm" onClick={share}>
+      {copied ? <Check size={14} /> : <Link2 size={14} />} {copied ? 'Link copied' : 'Share'}
+    </button>
+  );
+}
+
+function ProjectLinks({ project, compact }) {
   return (
     <div className="project-links">
-      {project.links.map((l) => (
-        <a key={l.url} className="btn btn-primary btn-sm" href={l.url} target="_blank" rel="noreferrer">{l.label} <ArrowUpRight size={14} /></a>
-      ))}
-      {project.confidential && <span className="note"><Lock size={13} /> Company or partner work: described without data, code or screenshots</span>}
+      {project.links.map((l, i) => {
+        const Icon = linkIcon(l.label);
+        return (
+          <a key={l.url} className={`btn btn-sm ${i === 0 && !compact ? 'btn-primary' : 'btn-ghost'}`} href={l.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+            <Icon size={14} /> {l.label}
+          </a>
+        );
+      })}
+      {!compact && <ShareButton id={project.id} />}
+      {project.confidential && !compact && <span className="note"><Lock size={13} /> Company or partner work: described without data, code or screenshots</span>}
     </div>
   );
 }
@@ -273,7 +306,20 @@ function Modal({ project, onClose }) {
 
 function Projects() {
   const [filter, setFilter] = useState('All');
-  const [open, setOpen] = useState(null);
+  const [open, setOpenState] = useState(null);
+
+  const setOpen = (project) => {
+    setOpenState(project);
+    window.history.replaceState(null, '', project ? `#project-${project.id}` : '#projects');
+  };
+
+  useEffect(() => {
+    const id = window.location.hash.replace('#project-', '');
+    const project = projects.find((p) => p.id === id);
+    if (!project) return;
+    if (project.flagship) document.getElementById(`card-${id}`)?.scrollIntoView({ block: 'start' });
+    else setOpenState(project);
+  }, []);
   const shown = projects.filter((p) => filter === 'All' || p.category === filter);
   const flagships = shown.filter((p) => p.flagship);
   const others = shown.filter((p) => !p.flagship);
@@ -286,7 +332,7 @@ function Projects() {
         ))}
       </div>
       {flagships.map((p) => (
-        <article key={p.id} className="flagship card reveal">
+        <article key={p.id} id={`card-${p.id}`} className="flagship card reveal">
           <div className="flagship-body">
             <span className="kicker">Featured · {p.category}</span>
             <h3>{p.title}</h3>
@@ -301,7 +347,16 @@ function Projects() {
       ))}
       <div className="grid">
         {others.map((p) => (
-          <article key={p.id} className="card project reveal">
+          <article
+            key={p.id}
+            id={`card-${p.id}`}
+            className="card project clickable reveal"
+            role="button"
+            tabIndex={0}
+            aria-label={`${p.title}: read more`}
+            onClick={() => setOpen(p)}
+            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setOpen(p))}
+          >
             <span className="kicker">{p.category}</span>
             <h3>{p.title}</h3>
             <p className="muted small">{p.role}</p>
@@ -309,8 +364,8 @@ function Projects() {
             <p className="result small"><Sparkles size={14} /> <span>{p.result}</span></p>
             <Tags items={p.stack.slice(0, 5)} />
             <div className="card-foot">
-              <button className="link-btn" onClick={() => setOpen(p)}>Read more <ArrowUpRight size={14} /></button>
-              {p.links[0] && <a href={p.links[0].url} target="_blank" rel="noreferrer" className="link-btn">{p.links[0].label} <ArrowUpRight size={14} /></a>}
+              <span className="link-btn">Read more <ArrowUpRight size={14} /></span>
+              <ProjectLinks project={p} compact />
             </div>
           </article>
         ))}
@@ -453,13 +508,15 @@ function Skills() {
 
 function Contact() {
   const { links } = profile;
-  const items = [
-    { icon: Mail, label: 'Email', value: links.email, url: `mailto:${links.email}` },
-    { icon: Phone, label: 'Phone', value: links.phone, url: `tel:${links.phone.replace(/\s/g, '')}` },
-    { icon: Linkedin, label: 'LinkedIn', value: 'in/alextakele', url: links.linkedin },
-    { icon: Github, label: 'GitHub', value: 'alextakele', url: links.github },
-    { icon: Send, label: 'Telegram', value: '@alexxtake', url: links.telegram },
-    { icon: MessageCircle, label: 'WhatsApp', value: links.phone, url: links.whatsapp },
+  const channels = [
+    { icon: Mail, label: 'Email', url: `mailto:${links.email}` },
+    { icon: Linkedin, label: 'LinkedIn', url: links.linkedin },
+    { icon: Github, label: 'GitHub', url: links.github },
+    { icon: GraduationCap, label: 'Google Scholar', url: links.scholar },
+    { icon: PenLine, label: 'Medium', url: links.medium },
+    { icon: Send, label: 'Telegram', url: links.telegram },
+    { icon: MessageCircle, label: 'WhatsApp', url: links.whatsapp },
+    { icon: Phone, label: 'Call', url: `tel:${links.phone.replace(/\s/g, '')}` },
   ];
   return (
     <Section id="contact" icon={Mail} title="Contact">
@@ -472,15 +529,13 @@ function Contact() {
             <a className="btn btn-ghost" href={profile.cv} target="_blank" rel="noreferrer"><Download size={16} /> Download CV</a>
           </div>
         </div>
-        <ul className="contact-list">
-          {items.map(({ icon: Icon, label, value, url }) => (
-            <li key={label}>
-              <a href={url} target={url.startsWith('http') ? '_blank' : undefined} rel="noreferrer">
-                <Icon size={17} /><span className="muted small">{label}</span><span>{value}</span>
-              </a>
-            </li>
+        <div className="channels">
+          {channels.map(({ icon: Icon, label, url }) => (
+            <a key={label} className="channel" href={url} target={url.startsWith('http') ? '_blank' : undefined} rel="noreferrer">
+              <Icon size={18} /> <span>{label}</span> <ArrowUpRight size={14} className="channel-arrow" />
+            </a>
           ))}
-        </ul>
+        </div>
       </div>
     </Section>
   );
